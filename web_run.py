@@ -1,12 +1,17 @@
-from flask import Flask,render_template
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
 from datetime import datetime
+from loader import load_stoppoints
 from trains import Trains
-from loader import load_stoppoints, StopConfig
+import os
 
-app = Flask(__name__)
+TFL_KEY = os.getenv("TFL_KEY")
+app = FastAPI()
+templates = Jinja2Templates(directory="./templates")
 
-@app.route("/")
-def home():
+
+@app.get("/")
+def home(request: Request):
     config = load_stoppoints()
     trains_api = Trains(api_key=TFL_KEY)
 
@@ -21,10 +26,13 @@ def home():
         else:
             all_stations[station] = None
 
-    return render_template(
-        "trains.html",
-        time=datetime.now().strftime('%H:%M:%S'),
-        stations=all_stations
+    return templates.TemplateResponse(
+        request = request,
+        name = "trains.html",
+        context = {
+            "time": datetime.now().strftime('%H:%M:%S'),
+            "stations": all_stations
+        }
     )
 
 
@@ -41,15 +49,25 @@ def display(trains: list[dict[str, int]], limit: int = 10) -> list[dict]:
 
     return rows
 
+
 if __name__ == "__main__":
+    print(type(templates))
+    print(type("trains.html"))
     print(datetime.now().strftime('%H:%M:%S'))
     config: StopConfig = load_stoppoints()
-    trains: Trains = Trains(api_key = TFL_KEY)
-    kilburnhr:list[str]= trains.get_trains_from_stoppoint(config["TRAINS"]["KILBURN_PARK"])
-    kilburn = trains.get_trains_from_stoppoint(config["TRAINS"]["KILBURN"])
-    for i in (config["TRAINS"]):
+    trains: Trains = Trains(api_key=TFL_KEY)
+
+    kilburnhr: list[str] = trains.get_trains_from_stoppoint(
+        config["TRAINS"]["KILBURN_PARK"]
+    )
+    kilburn = trains.get_trains_from_stoppoint(
+        config["TRAINS"]["KILBURN"]
+    )
+
+    for i in config["TRAINS"]:
         arrivals = trains.get_trains_from_stoppoint(config["TRAINS"][i])
         if arrivals:
-            display(trains= arrivals)
+            display(trains=arrivals)
         else:
             print(f"\nNo trains departing from: {i}")
+
