@@ -1,4 +1,3 @@
-from datetime import datetime
 from trains import Trains
 from loader import load_stoppoints, StopConfig
 import os
@@ -15,11 +14,10 @@ def display(trains: list[dict[str,int]], limit:int=10)-> None:
             print(f"In {mins:2} min | {t['towards']:25} \t\t| {t['platformName']}")
 
 if __name__ == "__main__":
-    print(datetime.now().strftime('%H:%M:%S'))
     config: StopConfig = load_stoppoints()
     trains: Trains = Trains(api_key = TFL_KEY)
     kilburnhr:list[str]= trains.get_trains_from_stoppoint(config["TRAINS"]["KILBURN_PARK"])
-    kilburn = trains.get_trains_from_stoppoint(config["TRAINS"]["KILBURN"])
+    print(trains.get_trainline_color(kilburnhr))
     for i in (config["TRAINS"]):
         arrivals = trains.get_trains_from_stoppoint(config["TRAINS"][i])
         if arrivals:

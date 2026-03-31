@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from datetime import datetime
-from loader import load_stoppoints
+from loader import load_stoppoints, StopConfig
 from trains import Trains
 import os
 
@@ -46,14 +46,10 @@ def display(trains: list[dict[str, int]], limit: int = 10) -> list[dict]:
             "destination": destination,
             "platform": t.get("platformName", "")
         })
-
     return rows
 
 
 if __name__ == "__main__":
-    print(type(templates))
-    print(type("trains.html"))
-    print(datetime.now().strftime('%H:%M:%S'))
     config: StopConfig = load_stoppoints()
     trains: Trains = Trains(api_key=TFL_KEY)
 
