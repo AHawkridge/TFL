@@ -10,31 +10,45 @@
             font-family: MatrixType Display;  /* font */
         }
         h2, h3, p, td, th{
-            text-shadow: 0 0 6px rgba(229, 171, 36, 0.5);
+            text-shadow: 0 0 6px rgba(229, 171, 36, 0.3);
         }
         .container {
-            width: 500px;          /* fixed content width */
-            margin: 60px auto;     /* centers horizontally */
+            padding-top: 5%;
+            width: 90%;          /* fixed content width */
+            margin: 5% auto;     /* centers horizontally */
         }
         table { border-collapse: collapse; margin-bottom: 20px; }
         td, th { padding: 4px 8px; border: 0px solid #e5ab24; }
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columns */
+            gap: 20px;
+        }
+
+        .station-card {
+            padding: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
 <h2>Last Refresh: {{ time }}</h2>
+<div class="stations-grid">
+{% for station, data in stations.items() %}
+    {% if data %}
+    <div class="station-card">
+        <h3 style="color: {{ data.colour }}">
+            {{ station }} departures
+        </h3>
 
-{% for station, trains in stations.items() %}
-    <h3>{{ station }} departures</h3>
-
-    {% if trains %}
+    {% if data.trains %}
         <table>
             <tr>
                 <th>In (min)</th>
                 <th>Destination</th>
                 <th>Platform</th>
             </tr>
-            {% for t in trains %}
+            {% for t in data.trains %}
             <tr>
                 <td>{{ t.mins }}</td>
                 <td>{{ t.destination }}</td>
@@ -45,8 +59,15 @@
     {% else %}
         <p>No trains departing from {{ station }}</p>
     {% endif %}
-
-{% endfor %}
     </div>
+
+{% endif %}
+{% endfor %}
+</div>
+    </div>
+
+
+    <p>    will add line service status at later date.</p>
 </body>
+
 </html>
