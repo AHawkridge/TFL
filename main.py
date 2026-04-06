@@ -17,7 +17,8 @@ if __name__ == "__main__":
     config: StopConfig = load_stoppoints()
     trains: Trains = Trains(api_key = TFL_KEY)
     kilburnhr:list[str]= trains.get_trains_from_stoppoint(config["TRAINS"]["KILBURN_PARK"])
-    print(trains.get_trainline_color(kilburnhr))
+    colour = trains.get_trainline_color(kilburnhr)
+    print(colour)
     for i in (config["TRAINS"]):
         arrivals = trains.get_trains_from_stoppoint(config["TRAINS"][i])
         if arrivals:
